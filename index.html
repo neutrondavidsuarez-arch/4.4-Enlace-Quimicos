@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioLearning - Tema 4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            emailjs.init({ publicKey: "3LjnpLaDboHWv0VPY" });
+        })();
+    </script>
+    <style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .iframe-container { position: relative; width: 100%; height: 75vh; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+        .nav-btn { transition: all 0.3s ease; border-bottom: 3px solid transparent; white-space: nowrap; }
+        .nav-btn:hover { transform: translateY(-2px); }
+        .nav-btn.active { border-color: #10b981; color: #10b981; }
+        @keyframes pulse-dot { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        .dot-pulse { animation: pulse-dot 1.2s infinite; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans min-h-screen">
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex flex-col lg:flex-row justify-between items-center gap-4">
+                <div class="text-center lg:text-left">
+                    <h1 class="text-xl font-black text-emerald-600 tracking-tight">UNIDAD 4</h1>
+                    <p class="text-slate-500 font-bold text-xs uppercase">Tema 4.4: Enlace Químicos</p>
+                </div>
+               
+                <nav class="flex flex-wrap justify-center gap-1 md:gap-4">
+                    <button onclick="prepQuiz('deber', this)" class="nav-btn active px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>🧪</span> Deber
+                    </button>
+                    <button onclick="prepQuiz('evaluacion', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📝</span> Repaso
+                    </button>
+                    <button onclick="prepQuiz('extra', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📚</span> Práctica
+                    </button>
+                    <button onclick="prepQuiz('evaluacion_final', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📊</span> Evaluación
+                    </button>
+                    <button onclick="showSection('pdf', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📋</span> Pizarra
+                    </button>
+                    <button onclick="showSection('video', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>🎥</span> Video
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+    <main id="app" class="max-w-5xl mx-auto p-6">
+    </main>
+    <script>
+        const DRIVE_PDF_URL = "https://drive.google.com/file/d/18YTbq48YyXEblJ4Mcl1gL7V-AKo-wl4H/preview";
+        const DRIVE_VIDEO_URL = "https://drive.google.com/file/d/1XVK8GZixE4Qj0RJPZIBBxxutqHvnyJMy/preview";
+
+
+        // PRINCIPAL (Deber + Repaso) 30/10 preguntas
+        const quizData = [
+  {
+    question: 'El último electrón de un elemento A presenta los números cuánticos: 2; 1; 0; +1/2 y de un elemento B: 2; 1; -1; -1/2.<br>Si los dos elementos se combinan para formar un compuesto AB. Determine el tipo de enlace que mantiene unido a los elementos.',
+    options: ['Covalente', 'Covalente apolar', 'Iónico', 'Metálico'],
+    answer: 'Covalente',
+    explanation: 'Ambos elementos presentan electrones de valencia en el nivel 2 (orbital p). Al combinarse forman un compuesto AB entre no metales, por lo que el enlace es covalente.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'El ácido nítrico (HNO₃) es considerado como ácido fuerte que puede ocasionar quemaduras graves en los seres vivos.<br>Determine la cantidad de enlaces covalentes normales y dativos que presenta la molécula descrita.',
+    options: ['4, 1', '4, 2', '2, 4', '1, 4'],
+    answer: '4, 1',
+    explanation: 'La estructura de Lewis del HNO₃ presenta cuatro enlaces covalentes normales y un enlace covalente dativo (coordinado) desde el nitrógeno hacia uno de los oxígenos.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'El ácido clorhídrico (HCl) es un componente del jugo gástrico, secretado por las glándulas fúndicas del estómago y resulta imprescindible para la activación del pepsinógeno.<br>Respecto al ácido descrito señale la alternativa correcta.',
+    options: [
+      'El hidrógeno cumple con el octeto de Lewis.',
+      'Presenta dos enlaces covalentes dativos',
+      'Presenta dos pares electrónicos compartidos',
+      'Presenta tres pares electrónicos sin compartir'
+    ],
+    answer: 'Presenta tres pares electrónicos sin compartir',
+    explanation: 'En la molécula de HCl el cloro tiene tres pares de electrones no enlazantes (pares libres) y comparte un par con el hidrógeno. El hidrógeno solo alcanza el dueto, no el octeto.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Los elementos A, B, C presentan números atómicos consecutivos.<br>Determine el enlace que se formaría al combinarse A con B, teniendo en cuenta que C es un gas noble.',
+    options: ['Iónico', 'Covalente polar', 'Covalente apolar', 'Metálico'],
+    answer: 'Iónico',
+    explanation: 'Al combinarse A y B, siendo C un gas noble, es probable que A y B formen un enlace iónico debido a la diferencia en electronegatividad entre ellos.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Determine la alternativa correcta de los siguientes enunciados:',
+    options: [
+      'Los átomos de oxígeno que forman la molécula de O₂ se unen mediante enlace covalente polar.',
+      'Todos los elementos que forman la molécula de CO₂ no cumplen con el octeto de Lewis.',
+      'El oxígeno de la molécula de agua cumple con el octeto de Lewis.',
+      'La molécula de C₂H₆ tiene 8 enlaces covalentes normales.'
+    ],
+    answer: 'El oxígeno de la molécula de agua cumple con el octeto de Lewis.',
+    explanation: 'En la molécula de agua (H₂O), el oxígeno tiene ocho electrones en su capa externa al compartir electrones con los dos átomos de hidrógeno.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Determine qué compuesto presenta enlace covalente polar.',
+    options: ['Cl₂', 'NaCl', 'CO₂', 'O₂'],
+    answer: 'CO₂',
+    explanation: 'El CO₂ presenta enlaces covalentes polares debido a la diferencia de electronegatividad entre carbono y oxígeno (aunque la molécula es apolar por su geometría lineal). Cl₂ y O₂ son covalentes apolares y NaCl es iónico.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'El tetracloruro de carbono (CCl₄) es un líquido incoloro, de olor característico y más denso que el agua (H₂O).<br>Si se mezcla CCl₄ con H₂O se observa dos fases líquidas. Respecto a las fases observadas señale la proposición correcta.',
+    options: [
+      'El H₂O es un compuesto apolar',
+      'El CCl₄ es un compuesto iónico',
+      'Las fuerzas intermoleculares de la fase superior son de tipo puente de hidrógeno',
+      'Las fuerzas intermoleculares de la fase inferior son de tipo London.'
+    ],
+    answer: 'Las fuerzas intermoleculares de la fase inferior son de tipo London.',
+    explanation: 'Al mezclar CCl₄ con H₂O se forman dos fases debido a las interacciones diferentes; el agua forma puentes de hidrógeno, mientras que CCl₄ es apolar y presenta fuerzas de London.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Andrea, Erika y Valeria pretenden comprar un balón, que tiene un costo de ocho dólares. Erika es la encargada de recoger el dinero, Andrea no aporta dinero, Valeria aporta un dólar y Erika siete dólares.<br>Para entender cómo funcionan los enlaces químicos vamos a considerar a Andrea, Erika y Valeria como átomos no metálicos distintos. El dinero es el número de electrones aportados para formar el enlace químico.<br>Determine el enlace formado entre Andrea y Erika, y entre Erika y Valeria.',
+    options: [
+      'Iónico - Covalente apolar',
+      'Covalente polar - Metálico',
+      'Covalente dativo - covalente normal',
+      'Covalente apolar - covalente polar'
+    ],
+    answer: 'Covalente dativo - covalente normal',
+    explanation: 'Andrea no aporta dinero (electrones), mientras que Valeria aporta uno y Erika siete; esto ilustra un enlace covalente dativo entre Erika y Andrea, y un enlace covalente normal entre Erika y Valeria.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Según la teoría bioquímica del origen de la vida, la Tierra en sus inicios presentaba una atmósfera sin O₂, pero existían otros gases como el NH₃ y CH₄.<br>Respecto a las sustancias escritas en negrita, determine la alternativa que contenga respectivamente la clasificación de molécula polar o apolar (NH₃ – CH₄ – H₂O).',
+    options: [
+      'Apolar - Polar - Polar',
+      'Polar - Polar - Polar',
+      'Polar - Apolar - Polar',
+      'Polar - Apolar - Apolar'
+    ],
+    answer: 'Polar - Apolar - Polar',
+    explanation: 'NH₃ (amoníaco) es polar, CH₄ (metano) es apolar y H₂O (agua) es polar; esto clasifica correctamente las moléculas según su polaridad.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Complete: Un enlace iónico se produce cuando existe una __________ de electrones, mientras que un enlace covalente se produce cuando existe una __________ de electrones.',
+    options: [
+      'Transferencia - Compartición',
+      'Pérdida - Ganancia',
+      'Compartición - Pérdida',
+      'Compartición - Transferencia'
+    ],
+    answer: 'Transferencia - Compartición',
+    explanation: 'Un enlace iónico se produce por transferencia de electrones entre átomos, mientras que un enlace covalente se forma por compartición de electrones.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'La teoría del octeto no se aplica a:',
+    options: [
+      'Gases nobles',
+      'Elementos del grupo IA',
+      'Elementos del grupo VIIA',
+      'Elementos de transición'
+    ],
+    answer: 'Elementos de transición',
+    explanation: 'La teoría del octeto no se aplica completamente a los metales de transición debido a su capacidad para expandir su octeto más allá de ocho electrones.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Qué representa el diagrama de Lewis?',
+    options: [
+      'La estructura tridimensional de una molécula.',
+      'Los electrones de valencia de un elemento químico.',
+      'La energía total de una molécula.',
+      'Las propiedades físicas de un compuesto.'
+    ],
+    answer: 'Los electrones de valencia de un elemento químico.',
+    explanation: 'El diagrama de Lewis muestra cómo se distribuyen los electrones en la capa más externa de un átomo, ayudando a visualizar enlaces químicos.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Según la regla del octeto, ¿cuántos electrones debe tener un átomo en su capa externa para ser estable?',
+    options: ['Seis', 'Ocho', 'Cuatro', 'Dos'],
+    answer: 'Ocho',
+    explanation: 'Según la regla del octeto, los átomos buscan tener ocho electrones en su capa externa para alcanzar una configuración estable similar a la de los gases nobles.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál es un ejemplo de un enlace iónico?',
+    options: ['H₂O', 'CO₂', 'NaCl', 'O₂'],
+    answer: 'NaCl',
+    explanation: 'El cloruro de sodio es un ejemplo clásico de enlace iónico donde el sodio cede su electrón al cloro, formando iones opuestos que se atraen electrostáticamente.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'La diferencia de electronegatividad necesaria para formar un enlace iónico debe ser:',
+    options: [
+      'Menor a 0.5',
+      'Entre 0.5 y 1.7',
+      'Mayor o igual a 1.7',
+      'Exactamente 1.0'
+    ],
+    answer: 'Mayor o igual a 1.7',
+    explanation: 'Para formar un enlace iónico, la diferencia en electronegatividad entre los átomos debe ser suficientemente alta (≥1.7), lo que permite la transferencia completa de electrones.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál es una característica de los compuestos iónicos?',
+    options: [
+      'Son gaseosos a temperatura ambiente.',
+      'Tienen estructuras líquidas.',
+      'Son frágiles y quebradizos.',
+      'Son buenos conductores del calor.'
+    ],
+    answer: 'Son frágiles y quebradizos.',
+    explanation: 'Los compuestos iónicos suelen ser frágiles debido a su estructura cristalina rígida; al aplicar presión, pueden romperse fácilmente.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'En un enlace covalente, los átomos:',
+    options: [
+      'Comparten electrones.',
+      'Ceden electrones completamente.',
+      'No interactúan entre sí.',
+      'Forman iones.'
+    ],
+    answer: 'Comparten electrones.',
+    explanation: 'En un enlace covalente, los átomos comparten pares de electrones para lograr estabilidad en sus capas externas.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Qué tipo de enlace se forma entre átomos con electronegatividades similares?',
+    options: [
+      'Enlace iónico',
+      'Enlace covalente polar',
+      'Enlace covalente apolar',
+      'Enlace metálico'
+    ],
+    answer: 'Enlace covalente apolar',
+    explanation: 'Cuando los átomos tienen electronegatividades similares, forman enlaces covalentes apolares donde los electrones se comparten equitativamente.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Qué tipo de enlace covalente involucra la compartición desigual de electrones?',
+    options: [
+      'Covalente apolar',
+      'Covalente normal',
+      'Covalente polar',
+      'Covalente dativo'
+    ],
+    answer: 'Covalente polar',
+    explanation: 'Un enlace covalente polar ocurre cuando hay una diferencia en electronegatividad que provoca una compartición desigual de electrones entre los átomos.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál es un ejemplo de un enlace covalente doble?',
+    options: ['H₂O', 'N₂', 'O₂', 'CH₄'],
+    answer: 'O₂',
+    explanation: 'La molécula O₂ presenta un enlace covalente doble donde cada átomo comparte dos pares electrónicos para lograr estabilidad.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Un enlace covalente dativo se forma cuando:',
+    options: [
+      'Ambos átomos aportan electrones.',
+      'Un átomo aporta ambos electrones y el otro no aporta ninguno.',
+      'Los electrones se comparten equitativamente.',
+      'Se forman iones.'
+    ],
+    answer: 'Un átomo aporta ambos electrones y el otro no aporta ninguno.',
+    explanation: 'Un enlace covalente dativo se forma cuando un átomo proporciona ambos electrones necesarios para formar el enlace, mientras que el otro no contribuye.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Las sustancias covalentes suelen ser:',
+    options: [
+      'Buenos conductores del calor y electricidad.',
+      'Sólidos duros a temperatura ambiente.',
+      'Malos conductores del calor y electricidad.',
+      'Siempre gaseosas.'
+    ],
+    answer: 'Malos conductores del calor y electricidad.',
+    explanation: 'Las sustancias covalentes generalmente no conducen bien el calor o la electricidad debido a la falta de cargas móviles en su estructura molecular.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'El enlace metálico se caracteriza por:',
+    options: [
+      'Compartición desigual de electrones.',
+      'Una nube electrónica que rodea núcleos positivos.',
+      'La formación de iones negativos y positivos.',
+      'La unión entre no metales.'
+    ],
+    answer: 'Una nube electrónica que rodea núcleos positivos.',
+    explanation: 'El enlace metálico se caracteriza por una nube deslocalizada de electrones libres que permite a los núcleos positivos interactuar fuertemente entre sí.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál es una propiedad típica de los metales?',
+    options: [
+      'Son frágiles y quebradizos.',
+      'Son maleables y dúctiles.',
+      'Tienen bajo punto de fusión y ebullición.',
+      'Son malos conductores del calor.'
+    ],
+    answer: 'Son maleables y dúctiles.',
+    explanation: 'Los metales son maleables y dúctiles gracias a la movilidad de sus electrones en el enlace metálico, permitiendo que las capas atómicas se deslicen unas sobre otras sin romperse.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Las fuerzas intermoleculares son responsables de:',
+    options: [
+      'La formación de enlaces químicos fuertes.',
+      'Las propiedades físicas y cambios de estado en sustancias.',
+      'La estabilidad del núcleo atómico.',
+      'La formación de iones.'
+    ],
+    answer: 'Las propiedades físicas y cambios de estado en sustancias.',
+    explanation: 'Las fuerzas intermoleculares determinan características como el punto de ebullición y solubilidad, afectando cómo las sustancias interactúan entre sí.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'El puente de hidrógeno se forma entre:',
+    options: [
+      'Dos átomos metálicos.',
+      'Un átomo electronegativo y un hidrógeno unido a otro electronegativo.',
+      'Dos átomos no metálicos iguales.',
+      'Un catión y un anión.'
+    ],
+    answer: 'Un átomo electronegativo y un hidrógeno unido a otro electronegativo.',
+    explanation: 'El puente de hidrógeno se forma cuando un átomo electronegativo atrae al hidrógeno que está unido a otro átomo electronegativo como oxígeno o nitrógeno.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Las fuerzas dipolo-dipolo se presentan en:',
+    options: [
+      'Moléculas apolares únicamente.',
+      'Moléculas polares debido a sus dipolos eléctricos.',
+      'Todos los tipos de moléculas sin excepción.',
+      'Gases nobles exclusivamente.'
+    ],
+    answer: 'Moléculas polares debido a sus dipolos eléctricos.',
+    explanation: 'Las fuerzas dipolo-dipolo ocurren entre moléculas polares donde las cargas positivas y negativas se atraen mutuamente debido a sus dipolos eléctricos.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Las fuerzas de London son:',
+    options: [
+      'Fuertes interacciones entre moléculas polares.',
+      'Fuerzas débiles producidas por el movimiento temporal de electrones en moléculas apolares.',
+      'Fuerzas que solo ocurren en sólidos cristalinos.',
+      'Interacciones que no afectan las propiedades físicas.'
+    ],
+    answer: 'Fuerzas débiles producidas por el movimiento temporal de electrones en moléculas apolares.',
+    explanation: 'Las fuerzas London son interacciones débiles causadas por fluctuaciones temporales en la distribución electrónica dentro de las moléculas o átomos apolares.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'En el agua (H₂O), ¿qué tipo de enlace predomina?',
+    options: [
+      'Enlace iónico',
+      'Enlace covalente polar',
+      'Enlace metálico',
+      'Enlace covalente apolar'
+    ],
+    answer: 'Enlace covalente polar',
+    explanation: 'En H₂O predomina el enlace covalente polar debido a la diferencia en electronegatividad entre hidrógeno y oxígeno, resultando en una distribución desigual de electrones.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Un ejemplo clásico de octeto expandido es:',
+    options: ['H₂O', 'PCl₅', 'NaCl', 'CO₂'],
+    answer: 'PCl₅',
+    explanation: 'El pentacloruro de fósforo (PCl₅) es un ejemplo clásico donde el fósforo tiene más de ocho electrones alrededor, lo cual ilustra el concepto del octeto expandido.',
+    multi: 'OFF',
+    maxSelect: 1
+  }
+];
+
+
+        // Practica 20 preguntas
+        const quizDataExtra = [
+  {
+    question: 'Los compuestos iónicos generalmente tienen puntos de fusión:',
+    options: [
+      'Bajos comparados con los covalentes.',
+      'Altos debido a las fuertes interacciones electrostáticas.',
+      'Irrelevantes porque son líquidos a temperatura ambiente.',
+      'Variables sin relación con su estructura.'
+    ],
+    answer: 'Altos debido a las fuertes interacciones electrostáticas.',
+    explanation: 'Los compuestos iónicos tienden a tener altos puntos de fusión y ebullición debido a las fuertes fuerzas electrostáticas que mantienen unidos los iones en su estructura cristalina.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'La diferencia entre enlaces simples, dobles y triples radica en:',
+    options: [
+      'El número total de átomos involucrados en el enlace.',
+      'El número total de pares electrónicos compartidos entre los átomos involucrados en el enlace.',
+      'La naturaleza química del compuesto resultante.',
+      'La cantidad total de electrones perdidos por los átomos.'
+    ],
+    answer: 'El número total de pares electrónicos compartidos entre los átomos involucrados en el enlace.',
+    explanation: 'La diferencia principal radica en el número de pares de electrones compartidos: uno en el enlace simple, dos en el doble y tres en el triple.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'La electronegatividad se refiere a:',
+    options: [
+      'La capacidad de un átomo para atraer electrones hacia sí mismo en un enlace químico.',
+      'El número total de electrones en la capa externa.',
+      'La masa atómica del elemento.',
+      'El número total de protones en el núcleo.'
+    ],
+    answer: 'La capacidad de un átomo para atraer electrones hacia sí mismo en un enlace químico.',
+    explanation: 'La electronegatividad mide cuán fuertemente un átomo puede atraer electrones compartidos en un enlace químico, influyendo en la polaridad del mismo.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'El cloro (Cl), al formar cloruro sódico (NaCl), actúa como:',
+    options: ['Un catión', 'Un anión', 'Un metal', 'Un gas noble'],
+    answer: 'Un anión',
+    explanation: 'Al formar NaCl, el cloro actúa como anión al ganar un electrón del sodio, convirtiéndose así en Cl⁻ mientras que Na⁺ se convierte en catión.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Los compuestos covalentes tienden a ser:',
+    options: [
+      'Altamente solubles en agua',
+      'Solubles en solventes no polares',
+      'Siempre sólidos a temperatura ambiente',
+      'Buenos conductores eléctricos'
+    ],
+    answer: 'Solubles en solventes no polares',
+    explanation: 'Los compuestos covalentes tienden a ser solubles en solventes no polares debido a similitudes en sus interacciones intermoleculares.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál es la principal diferencia entre un enlace iónico y uno covalente?',
+    options: [
+      'El primero implica transferencia completa de electrones; el segundo, compartición',
+      'Ambos son iguales, solo difieren en la fuerza',
+      'El iónico se forma solo entre metales; el covalente solo entre no metales',
+      'El iónico es más débil que el covalente'
+    ],
+    answer: 'El primero implica transferencia completa de electrones; el segundo, compartición',
+    explanation: 'La principal diferencia radica en cómo se manejan los electrones: los iónicos implican transferencia completa mientras que los covalentes implican compartición.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'En una molécula polar, ¿qué ocurre con los electrones?',
+    options: [
+      'Se distribuyen uniformemente',
+      'Se concentran más hacia uno de los átomos',
+      'No hay interacción entre ellos',
+      'Se transfieren completamente a otro átomo'
+    ],
+    answer: 'Se concentran más hacia uno de los átomos',
+    explanation: 'En una molécula polar, los electrones se distribuyen desigualmente, creando dipolos eléctricos donde uno de los átomos tiene mayor densidad electrónica.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'La estructura cristalina es característica principalmente de:',
+    options: [
+      'Compuestos metálicos',
+      'Compuestos covalentes',
+      'Compuestos iónicos',
+      'Gases nobles'
+    ],
+    answer: 'Compuestos iónicos',
+    explanation: 'La estructura cristalina es típica en compuestos iónicos, donde los iones se organizan en patrones regulares y repetitivos formando sólidos duros.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'La capacidad para formar puentes de hidrógeno depende principalmente del:',
+    options: [
+      'Tamaño del átomo involucrado',
+      'Electronegatividad del átomo unido al hidrógeno',
+      'Número total de enlaces formados por la molécula',
+      'Estado físico del compuesto'
+    ],
+    answer: 'Electronegatividad del átomo unido al hidrógeno',
+    explanation: 'La formación del puente de hidrógeno depende principalmente del carácter altamente electronegativo del átomo al que está unido el hidrógeno.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Los gases nobles tienen una configuración electrónica que les permite ser:',
+    options: [
+      'Muy reactivos',
+      'Estables y poco reactivos',
+      'Siempre sólidos',
+      'Formar enlaces covalentes fácilmente'
+    ],
+    answer: 'Estables y poco reactivos',
+    explanation: 'Los gases nobles tienen configuraciones electrónicas completas que les confieren estabilidad química y baja reactividad con otros elementos.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'La formación del ácido clorhídrico (HCl) implica qué tipo de enlace?',
+    options: [
+      'Iónico',
+      'Covalente polar',
+      'Covalente apolar',
+      'Metálico'
+    ],
+    answer: 'Covalente polar',
+    explanation: 'La formación del ácido clorhídrico (HCl) implica un enlace covalente polar debido a la diferencia significativa en electronegatividad entre hidrógeno y cloro.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'El acetileno (C₂H₂) tiene qué tipo(s) de enlaces?',
+    options: [
+      'Solo enlaces simples',
+      'Solo enlaces dobles',
+      'Enlaces simples y uno triple',
+      'Solo enlaces triples'
+    ],
+    answer: 'Enlaces simples y uno triple',
+    explanation: 'El acetileno (C₂H₂) tiene enlaces simples entre carbonos e hidrógenos, además presenta un enlace triple entre sus dos átomos de carbono.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'La teoría del octeto no se aplica a:',
+    options: [
+      'Gases nobles',
+      'Elementos del grupo IA',
+      'Elementos del grupo VIIA',
+      'Elementos de transición'
+    ],
+    answer: 'Elementos de transición',
+    explanation: 'La teoría del octeto no se aplica completamente a los metales de transición debido a su capacidad para expandir su octeto más allá de ocho electrones.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'En una reacción donde se forma NaCl, ¿qué tipo de elemento cede electrones?',
+    options: [
+      'El no metal',
+      'El metal',
+      'Ambos por igual',
+      'Ninguno de los dos'
+    ],
+    answer: 'El metal',
+    explanation: 'En la formación de NaCl el sodio (metal) cede su electrón de valencia al cloro (no metal), generándose los iones Na⁺ y Cl⁻.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Los compuestos que tienen enlaces metálicos son generalmente:',
+    options: [
+      'Frágiles',
+      'Maleables',
+      'Gaseosos',
+      'No conductores'
+    ],
+    answer: 'Maleables',
+    explanation: 'Los compuestos metálicos son maleables porque sus enlaces permiten que las capas atómicas se deslicen unas sobre otras sin romperse fácilmente.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Las fuerzas intermoleculares más débiles son:',
+    options: [
+      'Puentes de hidrógeno',
+      'Dipolo-dipolo',
+      'Fuerzas London',
+      'Fuerzas electrostáticas'
+    ],
+    answer: 'Fuerzas London',
+    explanation: 'Las fuerzas London son interacciones muy débiles que ocurren por fluctuaciones temporales en la distribución electrónica dentro de las moléculas o átomos.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'El oxígeno (O₂) presenta qué tipo(s) de enlace?',
+    options: [
+      'Enlace simple',
+      'Enlace doble',
+      'Enlace triple',
+      'Ninguno'
+    ],
+    answer: 'Enlace doble',
+    explanation: 'La molécula O₂ presenta un enlace doble donde cada átomo comparte dos pares electrónicos, lo cual es crucial para su estabilidad química.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Los compuestos iónicos presentan generalmente:',
+    options: [
+      'Alta solubilidad en agua',
+      'Baja solubilidad en agua',
+      'Alta solubilidad en solventes orgánicos',
+      'Solubilidad variable'
+    ],
+    answer: 'Alta solubilidad en agua',
+    explanation: 'Los compuestos iónicos suelen ser altamente solubles en agua debido a la interacción favorable entre iones y moléculas polares del agua.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Un ejemplo clásico donde se observa octeto expandido es:',
+    options: [
+      'Cloruro sódico',
+      'Cloruro fosforoso',
+      'Pentacloruro de fósforo',
+      'Oxígeno'
+    ],
+    answer: 'Pentacloruro de fósforo',
+    explanation: 'El pentacloruro de fósforo (PCl₅) es un ejemplo clásico donde el fósforo tiene más de ocho electrones alrededor, lo cual ilustra el concepto del octeto expandido.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Los enlaces covalentes se forman principalmente entre:',
+    options: [
+      'Metales',
+      'No metales',
+      'Metales y no metales',
+      'Gases nobles'
+    ],
+    answer: 'No metales',
+    explanation: 'Los enlaces covalentes generalmente se forman entre no metales que comparten electrones para alcanzar configuraciones electrónicas estables y completas.',
+    multi: 'OFF',
+    maxSelect: 1
+  }
+];
+
+        // EVALUACIÓN (16 preguntas)
+        const quizDataEvaluacion = [
+  {
+    question: '¿Qué tipo de enlace químico intramolecular se forma cuando dos átomos comparten uno o más pares de electrones de valencia para alcanzar la estabilidad electrónica?',
+    options: [
+      'a) Enlace metálico',
+      'b) Enlace iónico',
+      'c) Enlace covalente',
+      'd) Enlace hidrógeno'
+    ],
+    answer: 'c) Enlace covalente',
+    explanation: 'Naturaleza del enlace covalente: Ocurre entre elementos de alta electronegatividad (no metales). Se basa en la compartición equitativa o no equitativa de pares de electrones de valencia entre átomos contiguos.<br>Propósito termodinámico: Permite a ambos átomos completar su capa externa y alcanzar una estructura electrónica de máxima estabilidad de octeto.<br>Diferenciación de otros enlaces:<br>• Enlace iónico: Transferencia de electrones (formación de cationes y aniones).<br>• Enlace metálico: Deslocalización electrónica global en red cristalina.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál de los siguientes enunciados describe correctamente la formación de un enlace covalente apolar (no polar)?',
+    options: [
+      'a) Aparece únicamente entre átomos metales del mismo grupo de la tabla periódica.',
+      'b) Se caracteriza por la transferencia neta de electrones y la formación de iones atraídos electrostáticamente.',
+      'c) Ocurre cuando dos átomos comparten un par de electrones de manera simétrica, sin una diferencia significativa de electronegatividad.',
+      'd) Se produce cuando los electrones de enlace se comparten de manera desigual debido a una diferencia de electronegatividad.'
+    ],
+    answer: 'c) Ocurre cuando dos átomos comparten un par de electrones de manera simétrica, sin una diferencia significativa de electronegatividad.',
+    explanation: 'Naturaleza del enlace covalente apolar (no polar): Ocurre entre átomos no metálicos que poseen electronegatividades iguales o casi idénticas.<br>La diferencia de electronegatividad es prácticamente nula.<br>Simetría y densidad electrónica: El par de electrones compartido es atraído con la misma fuerza por ambos núcleos, generando una nube electrónica simétrica.<br>No existe separación de cargas parciales, por lo que el momento dipolar molecular es nulo.<br>Diferencia con el enlace covalente polar: En el enlace polar, los electrones son atraídos con mayor fuerza por el átomo más electronegativo, creando dipolos.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuál de los siguientes tipos de enlace químico se caracteriza por la transferencia neta de electrones entre sus átomos para la formación de iones?',
+    options: [
+      'a) Enlace covalente',
+      'b) Enlace metálico',
+      'c) Enlace iónico',
+      'd) Enlace de hidrógeno'
+    ],
+    answer: 'c) Enlace iónico',
+    explanation: 'Mecanismo del enlace iónico: Se genera por la transferencia completa de electrones desde un elemento electropositivo (metal) a uno electronegativo (no metal). Sucede típicamente cuando la diferencia de electronegatividad es elevada.<br>Formación de especies cargadas (iones):<br>• El átomo que pierde electrones forma un catión.<br>• El átomo que gana electrones forma un anión.<br>Fuerza de enlace: Ambos iones se atraen mediante fuerzas electrostáticas no dirigidas de Coulomb, organizándose en redes cristalinas tridimensionales.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cómo se denominan las fuerzas de atracción que mantienen unidos a los átomos, iones o moléculas para conformar sustancias químicas estables?',
+    options: [
+      'a) Enlaces químicos',
+      'b) Electronegatividad',
+      'c) Radio atómico',
+      'd) Valencia'
+    ],
+    answer: 'a) Enlaces químicos',
+    explanation: 'Definición de enlace químico: Conjunto de fuerzas de atracción electrostática que mantienen unidos a los átomos, iones o moléculas. Su formación disminuye la energía potencial total del sistema, otorgando máxima estabilidad a la materia.<br>Diferenciación frente a propiedades atómicas:<br>• Electronegatividad: Capacidad relativa de un átomo para atraer electrones en un enlace.<br>• Radio atómico: Distancia media entre el núcleo y el electrón más externo.<br>• Valencia: Capacidad de combinación o número de electrones involucrados en la unión.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Cuando agregas sal al agua para cocinar, esta se disuelve rápidamente.<br>¿Qué propiedad del enlace explica este comportamiento?',
+    options: [
+      'a) Posee enlaces covalentes simples que se rompen con facilidad al entrar en contacto con el disolvente.',
+      'b) Está formado por iones que interactúan electrostáticamente con la polaridad del agua.',
+      'c) Presenta enlaces metálicos cuyas partículas migran libremente por el medio acuoso.',
+      'd) Está mantenido únicamente por fuerzas intermoleculares débiles que se disocian con rapidez.'
+    ],
+    answer: 'b) Está formado por iones que interactúan electrostáticamente con la polaridad del agua.',
+    explanation: 'Naturaleza iónica del soluto: El cloruro de sodio (NaCl) es un sólido iónico constituido por aniones Cl⁻ y cationes Na⁺.<br>Mecanismo de disolución (Solvatación): El agua es una molécula polar con un extremo con densidad de carga parcial negativa (en el oxígeno) y otro con carga parcial positiva (en los hidrógenos). Se establecen atracciones ion-dipolo: el oxígeno del agua atrae a los cationes Na⁺ y los hidrógenos atraen a los aniones Cl⁻.<br>Conclusión: La interacción entre las cargas fijas de los iones y los dipolos del agua explica la solubilidad del compuesto.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'El calcio (Ca) es un metal que se oxida al reaccionar con elementos no metálicos para formar compuestos iónicos.<br>Determine el no metal que permite la mayor transferencia neta de electrones por cada unidad fórmula del compuesto iónico producido:',
+    options: [
+      'a) Cl (Z=17)',
+      'b) N (Z=7)',
+      'c) Br (Z=35)',
+      'd) S (Z=16)'
+    ],
+    answer: 'b) N (Z=7)',
+    explanation: 'Determinación de valencias y fórmulas iónicas neutras: El calcio cede 2 electrones (Ca²⁺).<br>Balance de carga por unidad fórmula:<br>• Con Cl (Cl⁻) o Br (Br⁻): Formación de CaCl₂ o CaBr₂ → 2 electrones transferidos por unidad fórmula.<br>• Con S (S²⁻): Formación de CaS → 2 electrones transferidos por unidad fórmula.<br>• Con N (N³⁻): Formación de Ca₃N₂. Requiere 3 cationes Ca²⁺ (6 e⁻) y 2 aniones N³⁻ (6 e⁻), resultando en 6 electrones transferidos por unidad fórmula (la mayor cantidad).',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Señale la proposición que no se cumple durante la formación de un enlace químico entre átomos:',
+    options: [
+      '1. Ocurre una liberación de energía.',
+      '2. Los electrones de la capa de valencia intervienen directamente en la unión.',
+      '3. Los átomos adquieren mayor estabilidad al disminuir su energía potencial.',
+      '4. Solamente pueden formar enlaces químicos los átomos que ya poseen 8 electrones de valencia.'
+    ],
+    answer: '4. Solamente pueden formar enlaces químicos los átomos que ya poseen 8 electrones de valencia.',
+    explanation: 'Principios de la formación del enlace químico:<br>• Liberación de energía (Exotérmico): La unión entre átomos libera energía, disminuyendo la energía potencial del sistema.<br>• Electrones de valencia: Solamente los electrones del nivel más externo participan directamente en la unión.<br>• Estabilidad energética: Los átomos se enlazan para adquirir mayor estabilidad.<br>Análisis de la proposición 4: Es falsa porque los átomos interactúan para alcanzar la estabilidad (completar su octeto o dueto), no porque dispongan de 8 electrones de valencia desde el inicio.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Complete el siguiente párrafo con la secuencia numérica de términos que corresponda adecuadamente:<br>"Las estructuras de ____ constan del ____ del elemento y un punto por cada electrón de ____. Nada dice acerca de la ____ de las moléculas, solo indican las localizaciones aproximadas de los ____ de enlace y los ____ solitarios de una molécula en el plano."<br>1. Forma | 2. Valencia | 3. Lewis | 4. Pares | 5. Símbolo | 6. Electrones',
+    options: [
+      'a) 1,2,3,4,5,6.',
+      'b) 3,5,2,1,6,4',
+      'c) 6,4,5,1,3,2',
+      'd) 2,5,1,2,3,4'
+    ],
+    answer: 'b) 3,5,2,1,6,4',
+    explanation: 'Fundamentos de la estructura de Lewis: Utiliza el símbolo químico para representar el núcleo y electrones internos del átomo. Representa los electrones de valencia mediante puntos alrededor del símbolo.<br>Alcance y limitaciones del modelo: Muestra la distribución de electrones de enlace (compartidos) y pares solitarios (libres) en una representación bidimensional. No predice la forma (geometría tridimensional) real de la molécula, la cual requiere modelos complementarios como VSEPR (TRPECV).<br>Secuencia correcta: Lewis (3), Símbolo (5), Valencia (2), Forma (1), Electrones (6), Pares (4).',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Qué tipo de enlace químico se establece entre los átomos de una molécula diatómica homonuclear de oxígeno (O₂)?',
+    options: [
+      'a) Enlace covalente polar',
+      'b) Enlace covalente apolar',
+      'c) Enlace metálico',
+      'd) Enlace iónico'
+    ],
+    answer: 'b) Enlace covalente apolar',
+    explanation: 'La molécula está formada por dos átomos del mismo elemento químico. Los dos pares de electrones compartidos (enlace doble) se distribuyen simétricamente entre ambos núcleos, resultando en un enlace covalente apolar (no polar).',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Qué tipo de enlace químico predomina en las sustancias metálicas simples y explica su elevada conductividad eléctrica y térmica?',
+    options: [
+      'a) Enlace covalente polar',
+      'b) Enlace covalente apolar',
+      'c) Enlace metálico',
+      'd) Enlace iónico'
+    ],
+    answer: 'c) Enlace metálico',
+    explanation: 'El enlace metálico se forma entre átomos metálicos de baja electronegatividad.<br>Modelo del "mar de electrones": Los cationes metálicos se organizan de forma compacta en una red cristalina tridimensional. Los electrones de valencia quedan deslocalizados y se desplazan libremente a través del cristal. La movilidad de este "mar de electrones" deslocalizados confiere a los metales su alta conductividad eléctrica, conductividad térmica, ductilidad y maleabilidad.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'En una reacción de laboratorio, un estudiante añade un ácido al agua y se forman iones hidronio (H₃O⁺).<br>¿Qué razonamiento permite identificar que en esta especie ocurre un enlace covalente dativo o coordinado?',
+    options: [
+      'a) El oxígeno adquiere carga negativa y por esta razón deja de atraer electrones.',
+      'b) El catión H⁺ no posee electrones de valencia y requiere recibir un par electrónico del oxígeno.',
+      'c) El átomo de hidrógeno del ácido transfiere sus electrones de valencia hacia la molécula de agua.',
+      'd) La molécula de agua cede e ioniza la totalidad de sus electrones al medio acuoso.'
+    ],
+    answer: 'b) El catión H⁺ no posee electrones de valencia y requiere recibir un par electrónico del oxígeno.',
+    explanation: 'Tipo de enlace covalente en el que solo uno de los átomos enlazados aporta el par de electrones de valencia necesario para la unión.<br>Mecanismo de formación del ion hidronio (H₃O⁺):<br>• La molécula de agua (H₂O) posee dos pares de electrones libres (no enlazantes) en el átomo de oxígeno.<br>• El catión protón (H⁺) del ácido no contiene electrones y dispone de un orbital vacío.<br>• El oxígeno dona un par solitario al H⁺, compartiéndolo para formar el enlace coordinado.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Cuántos pares de electrones comparten dos átomos de carbono al formar un enlace covalente triple?',
+    options: [
+      'a) Un par de electrones',
+      'b) Dos pares de electrones',
+      'c) Tres pares de electrones',
+      'd) Cuatro pares de electrones'
+    ],
+    answer: 'c) Tres pares de electrones',
+    explanation: 'Ocurre cuando dos átomos comparten 3 pares de electrones de valencia (6 electrones compartidos en total) para adquirir la configuración estable de octeto.<br>Naturaleza de los orbitales involucrados:<br>• Un enlace σ (sigma): Formado por el solapamiento frontal de orbitales híbridos.<br>• Dos enlaces π (pi): Formados por el solapamiento lateral de dos pares de orbitales p puros no hibridados.<br>Ejemplo característico: El etino o acetileno (C₂H₂), especie que presenta una distancia de enlace reducida y una elevada energía de disociación.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Qué tipo de enlaces químicos forma predominantemente el átomo de carbono con otros elementos para alcanzar la estabilidad de octeto?',
+    options: [
+      'a) Enlaces covalente simples, dobles o triples',
+      'b) Enlaces iónicos simples, dobles o triples',
+      'c) Enlaces coordinados simples y dobles',
+      'd) Enlaces coordinados simples o triples'
+    ],
+    answer: 'a) Enlaces covalente simples, dobles o triples',
+    explanation: 'Capacidad de enlace del carbono: Al poseer 4 electrones de valencia, el carbono exhibe tetravalencia.<br>Formación de enlaces covalentes: Completa su octeto compartiendo electrones con otros átomos no metálicos.<br>Tipos de enlaces según la hibridación:<br>• Simples (1 par de electrones / Hibridación sp³): Enlace σ.<br>• Dobles (2 pares de electrones / Hibridación sp²): Enlace σ + π.<br>• Triples (3 pares de electrones / Hibridación sp): Enlace σ + 2π.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: '¿Qué propiedad periódica de los elementos se relaciona directamente con la capacidad del átomo de carbono para formar enlaces covalentes estables con otros átomos de carbono (concatenación)?',
+    options: [
+      'a) Densidad',
+      'b) Solubilidad',
+      'c) Hidrofobicidad',
+      'd) Electronegatividad'
+    ],
+    answer: 'd) Electronegatividad',
+    explanation: 'Valor de la electronegatividad del carbono: Presenta un valor intermedio de electronegatividad (~2,5).<br>Estabilidad del enlace C–C (Concatenación): Al enlazarse con otro átomo de carbono, la diferencia de electronegatividad es nula (ΔEN = 0).<br>Esta condición permite compartir pares de electrones de manera simétrica y con elevada energía de enlace, favoreciendo la formación de cadenas lineales, ramificadas y cíclicas estables.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Compare las siguientes moléculas diatómicas y ordene de forma creciente la energía de disociación de enlace necesaria para separar sus átomos:<br>(molécula con enlace covalente simple) – (molécula con enlace covalente doble) – (molécula con enlace covalente triple)',
+    options: [
+      'a) Triple < Doble < Simple',
+      'b) Simple < Doble < Triple',
+      'c) Doble < Simple < Triple',
+      'd) Todos requieren la misma energía'
+    ],
+    answer: 'b) Simple < Doble < Triple',
+    explanation: 'A mayor número de pares de electrones compartidos entre dos núcleos, mayor es la fuerza de atracción electrostática y mayor la energía requerida para disociar el enlace.<br>Comparación termodinámica de especies diatómicas:<br>• Enlace simple (ej. H₂ o F₂): Formado por 1 enlace σ. Posee la menor energía de disociación.<br>• Enlace doble (ej. O₂): Formado por 1 enlace σ y 1 enlace π. Fuerza intermedia.<br>• Enlace triple (ej. N₂): Formado por 1 enlace σ y 2 enlaces π. Máxima energía de disociación (enlace altamente estable).<br>Ordenamiento creciente de energía: Simple < Doble < Triple.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Determine la notación o diagrama de Lewis correspondiente a un átomo neutro cuyo número atómico es Z = 8 (oxígeno).',
+    options: [
+      'a) Símbolo con 4 puntos de valencia',
+      'b) Símbolo con 6 puntos de valencia (4 solitarios + 2 para enlace)',
+      'c) Símbolo con 8 puntos de valencia',
+      'd) Símbolo sin puntos de valencia'
+    ],
+    answer: 'b) Símbolo con 6 puntos de valencia (4 solitarios + 2 para enlace)',
+    explanation: 'Primero hacemos la distribución electrónica del oxígeno (Z=8): 1s² 2s² 2p⁴.<br>Sumamos cuántos electrones tengo en mi último nivel de energía: 2 + 4 = 6 electrones de valencia.<br>Entonces se ubican 6 puntos alrededor del símbolo de oxígeno (O), representando los electrones de valencia según las reglas de Lewis (pares solitarios y posibles electrones de enlace).',
+    multi: 'OFF',
+    maxSelect: 1
+  }
+];
+
+
+        // ========== CONFIGURACIÓN DEL TEMPORIZADOR DE EVALUACIÓN ==========
+        const EVAL_TIMER_SECONDS = 960;
+
+        const EVAL_TIMER_PHASES = [
+            { minSeconds: 480, colorClass: 'text-emerald-600 bg-emerald-50 border-emerald-300' },
+            { minSeconds: 60,  colorClass: 'text-amber-600 bg-amber-50 border-amber-300' },
+            { minSeconds: 0,   colorClass: 'text-red-600 bg-red-50 border-red-300' }
+        ];
+
+
+        let state = {
+            currentMode: 'deber',
+            view: 'quiz_home',
+            studentName: '',
+            studentEmail: '',
+            activeQuestions: [],
+            currentQuestion: 0,
+            score: 0,
+            selectedAnswer: null,
+            isAnswerCorrect: null,
+            emailStatus: null,
+            emailAnalysis: null,
+            emailAnalysisMsg: '',
+            timeLeft: 0
+        };
+
+        let timerInterval = null;
+
+        const disposableDomains = [
+            'tempmail.com','temp-mail.org','guerrillamail.com','10minutemail.com','mailinator.com',
+            'yopmail.com','throwawaymail.com','fakeinbox.com','trashmail.com','getnada.com',
+            'maildrop.cc','dispostable.com','sharklasers.com','guerrillamailblock.com'
+        ];
+        const trustedProviders = [
+            'gmail.com','googlemail.com','hotmail.com','hotmail.es','hotmail.co.uk','outlook.com',
+            'outlook.es','live.com','msn.com','yahoo.com','yahoo.es','icloud.com','me.com',
+            'protonmail.com','proton.me','aol.com','zoho.com','gmx.com','mail.com'
+        ];
+
+        function isValidEmailFormat(email) {
+            const re = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+            return re.test(email) && email.length <= 254 && !email.includes('..') && !email.startsWith('.') && !email.endsWith('.');
+        }
+
+        function analyzeEmail(email) {
+            const lower = email.toLowerCase().trim();
+            if (!lower) {
+                return { valid: false, msg: 'Escribe un correo electrónico.' };
+            }
+            if (!isValidEmailFormat(lower)) {
+                return { valid: false, msg: 'Formato inválido. Revisa que tenga @ y un dominio correcto.' };
+            }
+            const domain = lower.split('@')[1];
+            if (!domain || domain.length < 3) {
+                return { valid: false, msg: 'Dominio incompleto o inválido.' };
+            }
+            if (disposableDomains.some(d => domain === d || domain.endsWith('.' + d))) {
+                return { valid: false, msg: 'Correo temporal / desechable detectado. Usa un correo real.' };
+            }
+            const isTrusted = trustedProviders.some(p => domain === p);
+            const hasGoodTld = /\.(com|es|net|org|edu|gov|mx|ar|co|uk|de|fr|it|pt|br|cl)$/i.test(domain);
+            if (!hasGoodTld && !isTrusted) {
+                return { valid: false, msg: 'Dominio poco común o sospechoso. Usa Gmail, Hotmail/Outlook, Yahoo, etc.' };
+            }
+            let analysisText = '';
+            if (domain.includes('hotmail') || domain.includes('outlook') || domain.includes('live.com') || domain.includes('msn.com')) {
+                analysisText = 'Análisis: proveedor Microsoft (Hotmail/Outlook) detectado · formato correcto · dominio legítimo';
+            } else if (domain.includes('gmail') || domain.includes('googlemail')) {
+                analysisText = 'Análisis: proveedor Google (Gmail) detectado · formato correcto · dominio legítimo';
+            } else if (isTrusted) {
+                analysisText = 'Análisis: proveedor conocido · formato correcto · dominio legítimo';
+            } else {
+                analysisText = 'Análisis: formato válido · dominio con TLD estándar · no se detectaron patrones de correo temporal';
+            }
+            return { valid: true, msg: analysisText };
+        }
+
+        function showSection(section, btn) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            stopTimer();
+            const app = document.getElementById('app');
+            if (section === 'pdf') {
+                app.innerHTML = `<div class="animate-fade-in"><h2 class="text-xl font-bold mb-4">📄 Pizarra Virtual</h2><div class="iframe-container"><iframe src="${DRIVE_PDF_URL}" width="100%" height="100%"></iframe></div></div>`;
+            } else if (section === 'video') {
+                app.innerHTML = `<div class="animate-fade-in"><h2 class="text-xl font-bold mb-4">🎥 Video Clase</h2><div class="iframe-container"><iframe src="${DRIVE_VIDEO_URL}" width="100%" height="100%"></iframe></div></div>`;
+            }
+        }
+
+        function prepQuiz(mode, btn) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            stopTimer();
+           
+            state = {
+                currentMode: mode,
+                view: 'quiz_home',
+                studentName: '',
+                studentEmail: '',
+                activeQuestions: [],
+                currentQuestion: 0,
+                score: 0,
+                selectedAnswer: null,
+                isAnswerCorrect: null,
+                emailStatus: null,
+                emailAnalysis: null,
+                emailAnalysisMsg: '',
+                timeLeft: 0
+            };
+            render();
+        }
+
+        function startQuiz() {
+            if (state.currentMode === 'deber') {
+                state.activeQuestions = [...quizData].slice(0, 30);
+            } else if (state.currentMode === 'evaluacion') {
+                state.activeQuestions = [...quizData]
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 10);
+            } else if (state.currentMode === 'extra') {
+                state.activeQuestions = [...quizDataExtra].slice(0, 20);
+            } else if (state.currentMode === 'evaluacion_final') {
+                state.activeQuestions = [...quizDataEvaluacion];
+            }
+            state.view = 'name_input';
+            state.emailAnalysis = null;
+            state.emailAnalysisMsg = '';
+            render();
+        }
+
+        function onEmailInput() {
+            const e = document.getElementById('email-in');
+            if (!e) return;
+            const val = e.value.trim();
+            if (val.length < 5) {
+                state.emailAnalysis = null;
+                state.emailAnalysisMsg = '';
+                updateEmailUI();
+                return;
+            }
+            state.emailAnalysis = 'checking';
+            state.emailAnalysisMsg = 'Analizando correo…';
+            updateEmailUI();
+            clearTimeout(window._emailCheckTimer);
+            window._emailCheckTimer = setTimeout(() => {
+                const result = analyzeEmail(val);
+                state.emailAnalysis = result.valid ? 'valid' : 'invalid';
+                state.emailAnalysisMsg = result.msg;
+                updateEmailUI();
+            }, 600);
+        }
+
+        function updateEmailUI() {
+            const feedback = document.getElementById('email-feedback');
+            const analysis = document.getElementById('email-analysis');
+            const input = document.getElementById('email-in');
+            if (!feedback || !analysis || !input) return;
+            if (state.emailAnalysis === 'checking') {
+                feedback.innerHTML = `<span class="text-slate-500 text-sm flex items-center gap-2"><span class="dot-pulse">●</span> Verificando…</span>`;
+                analysis.innerHTML = `<p class="text-xs text-slate-400 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-red-400', 'border-emerald-400');
+                input.classList.add('border-slate-300');
+            } else if (state.emailAnalysis === 'invalid') {
+                feedback.innerHTML = `<span class="text-red-600 text-sm font-semibold">✗ Correo no válido o inexistente</span>`;
+                analysis.innerHTML = `<p class="text-xs text-red-500/80 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-emerald-400', 'border-slate-300');
+                input.classList.add('border-red-400');
+            } else if (state.emailAnalysis === 'valid') {
+                feedback.innerHTML = `<span class="text-emerald-600 text-sm font-semibold">✓ Correo aceptado</span>`;
+                analysis.innerHTML = `<p class="text-xs text-emerald-600/80 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-red-400', 'border-slate-300');
+                input.classList.add('border-emerald-400');
+            } else {
+                feedback.innerHTML = '';
+                analysis.innerHTML = '';
+                input.classList.remove('border-red-400', 'border-emerald-400');
+                input.classList.add('border-slate-300');
+            }
+        }
+
+        function validaDatos() {
+            const n = document.getElementById('name-in').value.trim();
+            const e = document.getElementById('email-in').value.trim();
+            if (n.length <= 2) {
+                alert("Ingresa nombre completo (mínimo 3 caracteres).");
+                return;
+            }
+            const result = analyzeEmail(e);
+            state.emailAnalysis = result.valid ? 'valid' : 'invalid';
+            state.emailAnalysisMsg = result.msg;
+            updateEmailUI();
+            if (!result.valid) return;
+            state.studentName = n;
+            state.studentEmail = e;
+            state.view = 'playing';
+            if (state.currentMode === 'evaluacion_final') {
+                startTimer();
+            }
+            render();
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function getTimerPhaseClass(remaining) {
+            for (const phase of EVAL_TIMER_PHASES) {
+                if (remaining >= phase.minSeconds) {
+                    return phase.colorClass;
+                }
+            }
+            return EVAL_TIMER_PHASES[EVAL_TIMER_PHASES.length - 1].colorClass;
+        }
+
+        function startTimer() {
+            stopTimer();
+            state.timeLeft = EVAL_TIMER_SECONDS;
+            timerInterval = setInterval(() => {
+                state.timeLeft--;
+                if (state.timeLeft <= 0) {
+                    state.timeLeft = 0;
+                    stopTimer();
+                    state.view = 'results';
+                    render();
+                    enviarCorreo();
+                    return;
+                }
+                const timerEl = document.getElementById('eval-timer');
+                if (timerEl) {
+                    timerEl.textContent = formatTime(state.timeLeft);
+                    timerEl.className = `px-3 py-1.5 rounded-xl border-2 font-black text-sm tabular-nums ${getTimerPhaseClass(state.timeLeft)}`;
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function isMultiQuestion(q) {
+            return q.multi === 'ON';
+        }
+
+        function arraysEqual(a, b) {
+            if (!Array.isArray(a) || !Array.isArray(b)) return false;
+            if (a.length !== b.length) return false;
+            const sa = [...a].sort();
+            const sb = [...b].sort();
+            return sa.every((v, i) => v === sb[i]);
+        }
+
+        function handleAnswer(option) {
+            if (state.isAnswerCorrect !== null) return;
+
+            const currentQ = state.activeQuestions[state.currentQuestion];
+
+            if (isMultiQuestion(currentQ)) {
+                let selected = Array.isArray(state.selectedAnswer) ? [...state.selectedAnswer] : [];
+                const idx = selected.indexOf(option);
+
+                if (idx > -1) {
+                    selected.splice(idx, 1);
+                } else {
+                    if (selected.length >= currentQ.maxSelect) return;
+                    selected.push(option);
+                }
+                state.selectedAnswer = selected;
+                render();
+            } else {
+                if (state.selectedAnswer !== null) return;
+                state.selectedAnswer = option;
+                state.isAnswerCorrect = (option === currentQ.answer);
+                if (state.isAnswerCorrect) state.score++;
+                render();
+                if (state.isAnswerCorrect) {
+                    setTimeout(() => nextQuestion(), 1000);
+                }
+            }
+        }
+
+        function checkMultiAnswer() {
+            if (state.isAnswerCorrect !== null) return;
+
+            const currentQ = state.activeQuestions[state.currentQuestion];
+            if (!isMultiQuestion(currentQ)) return;
+
+            const selected = Array.isArray(state.selectedAnswer) ? state.selectedAnswer : [];
+            if (selected.length === 0) return;
+
+            const correctAnswers = Array.isArray(currentQ.answer) ? currentQ.answer : [currentQ.answer];
+            state.isAnswerCorrect = arraysEqual(selected, correctAnswers);
+
+            if (state.isAnswerCorrect) state.score++;
+            render();
+
+            if (state.isAnswerCorrect) {
+                setTimeout(() => nextQuestion(), 1000);
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestion + 1 < state.activeQuestions.length) {
+                state.currentQuestion++;
+                state.selectedAnswer = null;
+                state.isAnswerCorrect = null;
+                render();
+            } else {
+                stopTimer();
+                state.view = 'results';
+                render();
+                enviarCorreo();
+            }
+        }
+
+        function enviarCorreo() {
+            if (!state.studentEmail) return;
+            state.emailStatus = 'sending';
+            render();
+            const scorePerc = Math.round((state.score / state.activeQuestions.length) * 100);
+            const totalQ = state.activeQuestions.length;
+            let imageUrl = '';
+            let mensaje = '';
+            if (scorePerc >= 90) {
+                imageUrl = 'https://img.icons8.com/color/128/medal2.png';
+                mensaje = `¡Excelente trabajo, ${state.studentName}! Obtuviste un resultado sobresaliente.`;
+            } else if (scorePerc >= 70) {
+                imageUrl = 'https://img.icons8.com/color/128/diploma.png';
+                mensaje = `¡Muy bien, ${state.studentName}! Has aprobado con un buen resultado.`;
+            } else if (scorePerc >= 50) {
+                imageUrl = 'https://img.icons8.com/color/128/ok.png';
+                mensaje = `Buen esfuerzo, ${state.studentName}. Sigue practicando para mejorar.`;
+            } else {
+                imageUrl = 'https://img.icons8.com/color/128/error.png';
+                mensaje = `Ánimo, ${state.studentName}. Revisa el material y vuelve a intentarlo.`;
+            }
+            const params = {
+                to_name: state.studentName,
+                to_email: state.studentEmail,
+                score: scorePerc,
+                correct_answers: state.score,
+                total_questions: totalQ,
+                mode_name: state.currentMode.toUpperCase(),
+                image_url: imageUrl,
+                mensaje: mensaje,
+                fecha: new Date().toLocaleDateString('es-ES', {
+                    year: 'numeric', month: 'long', day: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                })
+            };
+            emailjs.send("service_dhvsi72", "template_cy74x9h", params)
+                .then(() => {
+                    state.emailStatus = 'success';
+                    render();
+                })
+                .catch((err) => {
+                    console.error('Error EmailJS:', err);
+                    state.emailStatus = 'error';
+                    render();
+                });
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+           
+            let modeTitle = '';
+            let modeDesc = '';
+            if (state.currentMode === 'deber') {
+                modeTitle = '🧪 Deber';
+                modeDesc = 'Resuelve las 30 preguntas del banco en orden.';
+            } else if (state.currentMode === 'evaluacion') {
+                modeTitle = '📝 Repaso';
+                modeDesc = 'Prueba de 10 preguntas seleccionadas al azar.';
+            } else if (state.currentMode === 'extra') {
+                modeTitle = '📚 Práctica';
+                modeDesc = 'Resuelve las 20 preguntas del Deber.';
+            } else if (state.currentMode === 'evaluacion_final') {
+                modeTitle = '📊 Evaluación';
+                modeDesc = 'Resuelve las 16 preguntas de la Evaluación.';
+            }
+           
+            if (state.view === 'quiz_home') {
+                app.innerHTML = `
+                <div class="text-center py-16 animate-fade-in bg-white rounded-[3rem] shadow-xl border">
+                    <h2 class="text-4xl font-black text-slate-800 mb-2">${modeTitle}</h2>
+                    <p class="text-slate-500 mb-8 text-lg">${modeDesc}</p>
+                    <button onclick="startQuiz()" class="bg-emerald-600 text-white px-12 py-5 rounded-2xl font-black text-xl hover:bg-emerald-700 transition-all">
+                        INICIAR
+                    </button>
+                </div>`;
+            }
+
+            if (state.view === 'name_input') {
+                app.innerHTML = `
+                <div class="max-w-md mx-auto bg-white p-10 rounded-[2.5rem] shadow-2xl animate-fade-in">
+                    <h2 class="text-2xl font-black mb-6 text-center">Registro de Estudiante</h2>
+                    <input id="name-in" type="text" placeholder="Nombre y Apellido completo" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl mb-4 focus:border-emerald-500 outline-none">
+                   
+                    <div class="relative mb-1">
+                        <input id="email-in" type="email" placeholder="Correo para recibir nota (Gmail, Hotmail…)"
+                               class="w-full p-4 bg-slate-50 border border-slate-300 rounded-xl focus:border-emerald-500 outline-none transition-colors"
+                               oninput="onEmailInput()" onblur="onEmailInput()">
+                    </div>
+                   
+                    <div id="email-feedback" class="min-h-[22px] mb-1"></div>
+                    <div id="email-analysis" class="mb-5"></div>
+                   
+                    <button onclick="validaDatos()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-slate-800 transition-all">
+                        ENTRAR AL TEST
+                    </button>
+                    <p class="text-center text-[11px] text-slate-400 mt-4">Se verifica formato y se descartan correos temporales. No se envía nada hasta terminar el test.</p>
+                </div>`;
+                setTimeout(updateEmailUI, 50);
+            }
+
+            if (state.view === 'playing') {
+                const q = state.activeQuestions[state.currentQuestion];
+                const progress = ((state.currentQuestion + 1) / state.activeQuestions.length) * 100;
+                const multi = isMultiQuestion(q);
+                const selected = multi
+                    ? (Array.isArray(state.selectedAnswer) ? state.selectedAnswer : [])
+                    : (state.selectedAnswer ? [state.selectedAnswer] : []);
+
+                const multiHint = multi
+                    ? `<p class="text-sm text-sky-600 font-semibold mb-4">
+                         Selección múltiple · elige ${q.maxSelect} respuesta${q.maxSelect > 1 ? 's' : ''}
+                         ${selected.length > 0 ? `(${selected.length}/${q.maxSelect})` : ''}
+                       </p>`
+                    : '';
+
+                const timerHtml = (state.currentMode === 'evaluacion_final')
+                    ? `<div id="eval-timer" class="px-3 py-1.5 rounded-xl border-2 font-black text-sm tabular-nums ${getTimerPhaseClass(state.timeLeft)}">
+                           ${formatTime(state.timeLeft)}
+                       </div>`
+                    : '';
+
+                app.innerHTML = `
+                <div class="animate-fade-in">
+                    <div class="flex justify-between items-center mb-6 px-4 gap-4">
+                        <span class="font-black text-emerald-600">${state.currentQuestion + 1} / ${state.activeQuestions.length}</span>
+                        <div class="flex-1 max-w-xs bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div class="bg-emerald-500 h-full transition-all" style="width:${progress}%"></div>
+                        </div>
+                        ${timerHtml}
+                    </div>
+                    <div class="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-xl border">
+                        <h2 class="text-2xl font-bold text-slate-800 mb-2 leading-tight">${q.question}</h2>
+                        ${multiHint}
+                        <div class="grid gap-3">
+                            ${q.options.map(opt => {
+                                let style = "border-slate-100 bg-slate-50 hover:border-emerald-200";
+                                const isSelected = selected.includes(opt);
+
+                                if (state.isAnswerCorrect !== null) {
+                                    if (multi) {
+                                        const correctSet = Array.isArray(q.answer) ? q.answer : [q.answer];
+                                        if (correctSet.includes(opt) && isSelected) {
+                                            style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                        } else if (isSelected && !correctSet.includes(opt)) {
+                                            style = "border-red-500 bg-red-100 text-red-800";
+                                        } else if (correctSet.includes(opt) && !isSelected) {
+                                            style = "border-emerald-300 bg-emerald-50 text-emerald-700";
+                                        }
+                                    } else {
+                                        // Single choice: siempre mostrar la correcta en verde
+                                        if (opt === q.answer) {
+                                            style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                        } else if (isSelected) {
+                                            style = "border-red-500 bg-red-100 text-red-800";
+                                        }
+                                    }
+                                } else if (isSelected) {
+                                    if (multi) {
+                                        style = "border-sky-400 bg-sky-100 text-sky-800";
+                                    } else {
+                                        style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                    }
+                                }
+
+                                return `<button onclick="handleAnswer('${opt.replace(/'/g, "\\'")}')" 
+                                            class="p-5 text-left border-2 rounded-xl font-bold transition-all ${style}">
+                                            ${opt}
+                                        </button>`;
+                            }).join('')}
+                        </div>
+
+                        ${multi && state.isAnswerCorrect === null ? `
+                            <button onclick="checkMultiAnswer()" 
+                                class="mt-6 w-full py-4 rounded-xl font-bold transition-all
+                                ${selected.length === q.maxSelect 
+                                    ? 'bg-sky-600 text-white hover:bg-sky-700' 
+                                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'}"
+                                ${selected.length !== q.maxSelect ? 'disabled' : ''}>
+                                Comprobar respuesta (${selected.length}/${q.maxSelect})
+                            </button>
+                        ` : ''}
+
+                        ${state.selectedAnswer !== null && state.isAnswerCorrect === false ? `
+                            <div class="mt-6 p-5 bg-amber-50 border border-amber-200 rounded-xl">
+                                <p class="text-slate-700">${q.explanation}</p>
+                            </div>
+                            <button onclick="nextQuestion()" class="mt-6 w-full bg-emerald-600 text-white py-4 rounded-xl font-bold hover:bg-emerald-700 transition-all">
+                                Siguiente pregunta
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>`;
+            }
+
+            if (state.view === 'results') {
+                const scorePerc = Math.round((state.score / state.activeQuestions.length) * 100);
+                app.innerHTML = `
+                <div class="max-w-md mx-auto text-center animate-fade-in bg-white p-12 rounded-[3rem] shadow-2xl">
+                    <h2 class="text-2xl font-black mb-2">${state.studentName}</h2>
+                    <p class="text-slate-400 uppercase text-xs font-bold mb-6">${state.currentMode}</p>
+                    <div class="text-7xl font-black text-emerald-600 mb-4">${scorePerc}%</div>
+                    <p class="text-lg font-bold text-slate-700 mb-10">${state.score} / ${state.activeQuestions.length} correctas</p>
+                    <button onclick="location.reload()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold">VOLVER AL INICIO</button>
+                    <p class="mt-6 text-xs font-bold text-slate-400">
+                        ${state.emailStatus === 'success' ? '✅ Nota e imagen enviadas al correo' :
+                          state.emailStatus === 'error' ? '⚠️ Error al enviar nota e imagen' :
+                          '⏳ Enviando nota e imagen al correo...'}
+                    </p>
+                </div>`;
+            }
+        }
+        render();
+    </script>
+</body>
+</html>
